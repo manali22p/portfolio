@@ -1,4 +1,4 @@
-# Alex Morgan — Developer Portfolio
+# Developer Portfolio
 
 A professional, dark-theme developer portfolio built with plain HTML, CSS, and JavaScript. No frameworks, no build step, no dependencies (Google Fonts are optional and fall back gracefully to system fonts).
 
