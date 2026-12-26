@@ -44,3 +44,13 @@ python3 -m http.server 8000
 | Skill bar values | `--level` on each `<i>` inside `.meter-track` in `index.html` |
 
 The contact form uses `mailto:` so it works on a static host. To send to a backend such as Formspree or Netlify Forms, replace the `window.location.href = ...` line in `js/main.js` with a `fetch()` POST.
+
+## Python + SQL Study Material
+
+A hands-on study pack lives in [`study_material/`](study_material/README.md): a guide, a runnable `sqlite3` demo (`app.py`), SQL exercises, and captured demo output (`demo.html`).
+
+```bash
+python study_material/app.py
+sqlite3 study_material/study.db
+```
+

@@ -1,0 +1,163 @@
+Python + SQL Study Material
+Database: /data/data/com.termux/files/home/projects/mywebsite/study_material/study.db
+
+========================================================================
+Lesson 1 & 2: Connect and create tables
+========================================================================
+Connected to: /data/data/com.termux/files/home/projects/mywebsite/study_material/study.db
+Tables created: students, courses, enrollments
+
+========================================================================
+Lesson 3: Insert sample data
+========================================================================
+Inserted 5 students, 4 courses, 11 enrollments
+
+========================================================================
+Lesson 4: SELECT basics
+========================================================================
+
+-- All students (5 row(s)) --
+  id  name          email              major             gpa
+  --  ------------  -----------------  ----------------  ---
+  1   Aisha Khan    aisha@example.edu  Computer Science  3.8
+  2   Ben Carter    ben@example.edu    Mathematics       3.5
+  3   Chloe Nguyen  chloe@example.edu  Computer Science  3.9
+  4   Diego Silva   diego@example.edu  Physics           3.2
+  5   Emma Brown    emma@example.edu   Mathematics       3.6
+
+-- Computer Science students (sorted by GPA desc) (2 row(s)) --
+  name          major             gpa
+  ------------  ----------------  ---
+  Chloe Nguyen  Computer Science  3.9
+  Aisha Khan    Computer Science  3.8
+
+-- Top 3 students with GPA >= 3.6 (3 row(s)) --
+  name          gpa
+  ------------  ---
+  Chloe Nguyen  3.9
+  Aisha Khan    3.8
+  Emma Brown    3.6
+
+========================================================================
+Lesson 5: UPDATE and DELETE
+========================================================================
+
+-- Before update (1 row(s)) --
+  name         gpa
+  -----------  ---
+  Diego Silva  3.2
+
+-- After update (Diego's GPA raised to 3.4) (1 row(s)) --
+  name         gpa
+  -----------  ---
+  Diego Silva  3.4
+
+Inserted then deleted a temporary student row (safe demo of DELETE).
+
+========================================================================
+Lesson 6: Aggregates, GROUP BY, HAVING
+========================================================================
+
+-- Stats per major (3 row(s)) --
+  major             student_count  avg_gpa  top_gpa
+  ----------------  -------------  -------  -------
+  Computer Science  2              3.85     3.9    
+  Mathematics       2              3.55     3.6    
+  Physics           1              3.4      3.4    
+
+-- Majors with average GPA >= 3.6 (HAVING) (1 row(s)) --
+  major             student_count  avg_gpa
+  ----------------  -------------  -------
+  Computer Science  2              3.85   
+
+========================================================================
+Lesson 7: INNER JOIN
+========================================================================
+
+-- Student enrollments (joined across 3 tables) (11 row(s)) --
+  student       course_code  course_title            grade
+  ------------  -----------  ----------------------  -----
+  Aisha Khan    CS101        Introduction to Python  A    
+  Aisha Khan    CS201        Databases with SQL      A    
+  Aisha Khan    MA150        Discrete Mathematics    B    
+  Ben Carter    CS201        Databases with SQL      B    
+  Ben Carter    MA150        Discrete Mathematics    A    
+  Chloe Nguyen  CS101        Introduction to Python  A    
+  Chloe Nguyen  CS201        Databases with SQL      A    
+  Chloe Nguyen  PH110        Physics Fundamentals    A    
+  Diego Silva   PH110        Physics Fundamentals    B    
+  Emma Brown    CS201        Databases with SQL      B    
+  Emma Brown    MA150        Discrete Mathematics    A    
+
+-- Enrollment count per course (LEFT JOIN + GROUP BY) (4 row(s)) --
+  code   title                   enrolled_students
+  -----  ----------------------  -----------------
+  CS201  Databases with SQL      4                
+  MA150  Discrete Mathematics    3                
+  CS101  Introduction to Python  2                
+  PH110  Physics Fundamentals    2                
+
+========================================================================
+Lesson 8: Parameterized queries (security)
+========================================================================
+
+Why parameterized queries matter:
+
+  BAD  (vulnerable to SQL injection):
+      query = f"SELECT * FROM students WHERE email = '{user_input}'"
+      conn.execute(query)
+
+  GOOD (safe - use ? placeholders):
+      conn.execute("SELECT * FROM students WHERE email = ?;", (user_input,))
+
+The database driver treats the parameter as DATA, not as SQL code.
+Even if user_input is "' OR 1=1 --", it won't break the query.
+
+Safe lookup for 'aisha@example.edu':
+  Found: Aisha Khan (Computer Science)
+
+Malicious input "' OR 1=1 --" with parameterized query:
+  Rows returned: 0 (safe - treated as literal text, no injection)
+
+========================================================================
+Lesson 9: Transactions (commit / rollback)
+========================================================================
+Starting a transfer-like transaction (demonstration)...
+  Error: Simulated error: something went wrong mid-transaction!
+  Rolled back. No partial changes were saved.
+  Aisha's GPA after rollback: 3.8 (unchanged)
+
+Connection closed.
+
+========================================================================
+Lesson 10: Context manager (recommended pattern)
+========================================================================
+
+Recommended pattern:
+
+    import sqlite3
+
+    with sqlite3.connect("study.db") as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute("SELECT * FROM students;").fetchall()
+        # commit happens automatically on success
+    # connection is closed automatically
+
+Quick check using context manager: 5 students in the database.
+
+========================================================================
+Done
+========================================================================
+
+You now have a working SQLite database at:
+  /data/data/com.termux/files/home/projects/mywebsite/study_material/study.db
+
+Try exploring it yourself:
+  python -c "import sqlite3; c=sqlite3.connect('study.db'); print(c.execute('SELECT name,gpa FROM students').fetchall())"
+
+Or open it with the sqlite3 CLI:
+  sqlite3 study.db
+  sqlite> .tables
+  sqlite> SELECT * FROM students;
+  sqlite> .quit
+
